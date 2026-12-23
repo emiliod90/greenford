@@ -22,6 +22,10 @@ button{font:inherit;font-size:18px;min-height:48px;padding:0 26px;border:0;borde
 button:disabled{opacity:.75;cursor:progress}button:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
 #jump{position:fixed;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:70vw}
 #jump button{min-height:44px;font-size:15px;padding:0 14px;background:#1c2678d9;color:#fff}
+#ride{position:fixed;left:12px;bottom:34px;display:flex;flex-wrap:wrap;gap:6px}
+#ride button{min-height:44px;font-size:15px;padding:0 14px;background:#1c2678d9;color:#fff}
+#say{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);max-width:min(90vw,44ch);background:#0b1038e0;padding:10px 18px;border-radius:4px;text-align:center;font-size:18px}
+@media(max-width:640px){#ride{bottom:64px}#say{bottom:170px}#credit{font-size:11px}}
 [hidden]{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
@@ -29,8 +33,10 @@ button:disabled{opacity:.75;cursor:progress}button:focus-visible{outline:3px sol
 <body>
 <div id="where" role="status"></div>
 <div id="jump" hidden></div>
-<div id="credit">Street layout © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Shop names are made up.</div>
-<div id="start"><div><h1>Greenford Station</h1><p id="how">Walk with W A S D and look with the mouse. Hold Shift to run. Go into the station, through the gates and up to the trains. On a phone, drag the left side to walk and the right side to look.</p><button id="go" disabled>Loading 0%</button></div></div>
+<div id="ride" hidden><button id="board">Get on a train</button><button id="sit" hidden>Sit down</button><button id="skip" hidden>Next stop</button><button id="mute">Sound on</button></div>
+<div id="say" role="status" hidden></div>
+<div id="credit">Street layout © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Bus: <a href="https://creativecommons.org/licenses/by/4.0/">“London Bus 3D” by Vasyl Pavlyuchok, CC BY 4.0</a>, changed. <a href="credits.txt">All credits</a></div>
+<div id="start"><div><h1>Greenford Station</h1><p id="how">Walk with W A S D and look with the mouse. Hold Shift to run. Go through the station and up to the platforms, then walk onto a train when its doors open. It goes to Northolt, South Ruislip, Ruislip Gardens and West Ruislip. Press T to jump straight on a train, F to sit, N for the next stop and M for sound. On a phone, drag the left side to walk and the right side to look.</p><button id="go" disabled>Loading 0%</button></div></div>
 <script type="module" src="./walk.js"></script>
 </body>
 </html>

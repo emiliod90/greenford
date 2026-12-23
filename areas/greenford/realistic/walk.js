@@ -5,10 +5,14 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { Street } from './street.js';
+import { Line } from './line.js';
+import { Service, Sound, toLocal, toWorld } from './ride.js';
 
 // Scene space: x = east along the viaduct, y = up, z = south. The model is made in Blender (x, y north, z up).
 const $ = id => document.getElementById(id), go = $('go');
-const COL = {"white": [0.8, 0.79, 0.75], "navy": [0.035, 0.05, 0.22], "black": [0.02, 0.02, 0.022], "dark": [0.07, 0.075, 0.085], "teal": [0.18, 0.42, 0.42], "steel": [0.42, 0.43, 0.44], "yellow": [0.8, 0.58, 0.1], "line": [0.72, 0.71, 0.68], "yline": [0.72, 0.55, 0.16], "kerb": [0.45, 0.44, 0.42], "shutter": [0.36, 0.37, 0.38], "frameblue": [0.05, 0.09, 0.17], "red": [0.52, 0.03, 0.03], "awnred": [0.5, 0.05, 0.05], "awngreen": [0.06, 0.26, 0.16], "postbox": [0.55, 0.02, 0.02], "wood": [0.24, 0.13, 0.07], "door": [0.05, 0.16, 0.13], "pvc": [0.86, 0.86, 0.85], "binblue": [0.03, 0.12, 0.42], "carblue": [0.02, 0.09, 0.36], "carsilver": [0.5, 0.52, 0.54], "cargrey": [0.1, 0.11, 0.13], "carred": [0.36, 0.02, 0.025], "carwhite": [0.8, 0.8, 0.8], "carblack": [0.015, 0.016, 0.02], "tyre": [0.02, 0.02, 0.02], "rim": [0.48, 0.49, 0.5], "lampw": [0.85, 0.85, 0.82], "lampr": [0.45, 0.01, 0.01], "lampa": [0.8, 0.3, 0.02], "bark": [0.16, 0.12, 0.09], "glassblock": [0.72, 0.78, 0.7], "glassdark": [0.02, 0.025, 0.03], "whitetile": [0.76, 0.76, 0.74], "tactile": [0.5, 0.43, 0.38], "darkgreen": [0.02, 0.085, 0.05], "rust": [0.16, 0.085, 0.05], "skin1": [0.52, 0.33, 0.23], "skin2": [0.22, 0.12, 0.075], "skin3": [0.62, 0.42, 0.31], "cloth1": [0.05, 0.07, 0.13], "cloth2": [0.3, 0.31, 0.33], "cloth3": [0.4, 0.08, 0.08], "cloth4": [0.62, 0.6, 0.55], "cloth5": [0.07, 0.2, 0.14], "cloth6": [0.55, 0.38, 0.1], "denim": [0.07, 0.11, 0.2], "chino": [0.33, 0.27, 0.19], "hair1": [0.025, 0.018, 0.014], "hair2": [0.12, 0.07, 0.035], "paper": [0.7, 0.68, 0.62], "shopwall": [0.55, 0.52, 0.46], "counter": [0.3, 0.18, 0.1], "bagblue": [0.05, 0.14, 0.4], "btgreen": [0.05, 0.13, 0.08], "trainwhite": [0.78, 0.79, 0.8], "trainblue": [0.03, 0.07, 0.3], "glow": [1, 0.93, 0.78], "roofgrey": [0.3, 0.3, 0.31], "render": [0.7, 0.66, 0.58]};
+const COL = {"white": [0.8, 0.79, 0.75], "navy": [0.035, 0.05, 0.22], "black": [0.02, 0.02, 0.022], "dark": [0.07, 0.075, 0.085], "teal": [0.18, 0.42, 0.42], "steel": [0.42, 0.43, 0.44], "yellow": [0.8, 0.58, 0.1], "line": [0.72, 0.71, 0.68], "yline": [0.72, 0.55, 0.16], "kerb": [0.45, 0.44, 0.42], "shutter": [0.36, 0.37, 0.38], "frameblue": [0.05, 0.09, 0.17], "red": [0.52, 0.03, 0.03], "awnred": [0.5, 0.05, 0.05], "awngreen": [0.06, 0.26, 0.16], "postbox": [0.55, 0.02, 0.02], "wood": [0.24, 0.13, 0.07], "door": [0.05, 0.16, 0.13], "pvc": [0.86, 0.86, 0.85], "binblue": [0.03, 0.12, 0.42], "carblue": [0.02, 0.09, 0.36], "carsilver": [0.5, 0.52, 0.54], "cargrey": [0.1, 0.11, 0.13], "carred": [0.36, 0.02, 0.025], "carwhite": [0.8, 0.8, 0.8], "carblack": [0.015, 0.016, 0.02], "tyre": [0.02, 0.02, 0.02], "rim": [0.48, 0.49, 0.5], "lampw": [0.85, 0.85, 0.82], "lampr": [0.45, 0.01, 0.01], "lampa": [0.8, 0.3, 0.02], "bark": [0.16, 0.12, 0.09], "glassblock": [0.72, 0.78, 0.7], "glassdark": [0.02, 0.025, 0.03], "whitetile": [0.76, 0.76, 0.74], "tactile": [0.5, 0.43, 0.38], "darkgreen": [0.02, 0.085, 0.05], "rust": [0.16, 0.085, 0.05], "skin1": [0.52, 0.33, 0.23], "skin2": [0.22, 0.12, 0.075], "skin3": [0.62, 0.42, 0.31], "cloth1": [0.05, 0.07, 0.13], "cloth2": [0.3, 0.31, 0.33], "cloth3": [0.4, 0.08, 0.08], "cloth4": [0.62, 0.6, 0.55], "cloth5": [0.07, 0.2, 0.14], "cloth6": [0.55, 0.38, 0.1], "denim": [0.07, 0.11, 0.2], "chino": [0.33, 0.27, 0.19], "hair1": [0.025, 0.018, 0.014], "hair2": [0.12, 0.07, 0.035], "paper": [0.7, 0.68, 0.62], "shopwall": [0.55, 0.52, 0.46], "counter": [0.3, 0.18, 0.1], "bagblue": [0.05, 0.14, 0.4], "btgreen": [0.05, 0.13, 0.08], "trainwhite": [0.78, 0.79, 0.8], "trainblue": [0.03, 0.07, 0.3], "rail": [0.5, 0.47, 0.43], "railtop": [0.30, 0.26, 0.23], "dirt": [0.105, 0.08, 0.06], "water": [0.035, 0.05, 0.035], "glow": [1, 0.93, 0.78], "roofgrey": [0.3, 0.3, 0.31], "render": [0.7, 0.66, 0.58]};
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 let ratio = Math.min(devicePixelRatio, 1.75);
 renderer.setPixelRatio(ratio); renderer.setSize(innerWidth, innerHeight);
@@ -19,8 +23,9 @@ const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(68, innerWidt
 scene.fog = new THREE.Fog(0xb4c8dd, 45, 760);
 
 // ---------- loading ----------
+let ready = false;
 const files = { sky: 'sky.jpg', light: 'light.jpg', light2: 'light2.jpg' }, got = {};
-const bump = () => { const v = Object.values(got), p = v.reduce((s, x) => s + x, 0) / 18; go.textContent = `Loading ${Math.min(99, Math.round(p * 100))}%`; };
+const bump = () => { if (ready) return; const v = Object.values(got), p = v.reduce((s, x) => s + x, 0) / 58; go.textContent = `Loading ${Math.min(99, Math.round(p * 100))}%`; };
 const done = () => { got[Math.random()] = 1; bump(); };
 const TL = new THREE.TextureLoader(), aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 const tex = (f, srgb, wrap = true) => { const t = TL.load(f, done); t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (wrap) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; return t; };
@@ -76,20 +81,21 @@ function weather(m, kind) {
       #if defined(USE_ENVMAP) && defined(STANDARD)
         iblIrradiance*=sk; radiance*=mix(.35,1.,sk);
       #endif
-      irradiance+=vec3(1.,.95,.86)*(1.-sk)*${kind === 'person' ? '.95' : '.75'};
+      irradiance+=vec3(1.,.95,.86)*(1.-sk)*${kind === 'person' ? '.95' : '.75'};${kind === 'train' && /CEIL|FLOOR|SEAT|POLE|SIGNS/.test(m.name) ? ' irradiance+=vec3(1.,.96,.9)*2.3;' : kind === 'train' ? ' irradiance+=vec3(.25);' : ''}
       #ifdef USE_CLEARCOAT
         clearcoatRadiance*=mix(.3,1.,sk);
       #endif`);
   };
-  m.customProgramCacheKey = () => kind + (m.name === 'asphalt' ? 'R' : /tile|platfloor/.test(m.name) ? 'C' : m.name === 'slabs' ? 'S' : '') + (m.lightMap ? 'L' : '');
+  m.customProgramCacheKey = () => kind + (kind === 'train' && /CEIL|FLOOR|SEAT|POLE|SIGNS/.test(m.name) ? 'in' : '') + (/^(SKIN|HAIR)/i.test(m.name) ? 'h' : '') + (m.name === 'asphalt' ? 'R' : /tile|platfloor/.test(m.name) ? 'C' : m.name === 'slabs' ? 'S' : '') + (m.lightMap ? 'L' : '');
   return m;
 }
 function material(name, group) {
-  const room = group === 'inside', lit = group === 'static' || room, key = name + (room ? '|I' : lit ? '|L' : group === 'far' ? '|F' : group === 'train' ? '|T' : ''); if (cache[key]) return cache[key];
+  const room = group === 'inside', lit = group === 'static' || room, key = name + (room ? '|I' : lit ? '|L' : group === 'far' ? '|F' : group === 'train' ? '|T' : group === 'stn' ? '|N' : group === 'line' ? '|W' : ''); if (cache[key]) return cache[key];
   const o = { name, roughness: .6, metalness: 0 }; let m, kind = 'plain';
   if (SURF.includes(name)) {
-    const f = ALIAS[name] || name, n = tex(f + '_n.jpg', false); Object.assign(o, { map: tex(f + '_c.jpg', true), normalMap: n, roughnessMap: tex(f + '_r.jpg', false), roughness: 1, normalScale: new THREE.Vector2(1, -1).multiplyScalar(BUMP[name] ?? 1.15) }); kind = 'surface'; if (name === 'platfloor') o.color = new THREE.Color(.62, .62, .64);
-  } else if (name === 'signs2') o.map = tex('signs2.jpg', true, false), o.roughness = .35;
+    const f = ALIAS[name] || name, n = tex(f + '_n.jpg', false); Object.assign(o, { map: tex(f + '_c.jpg', true), normalMap: n, roughnessMap: tex(f + '_r.jpg', false), roughness: 1, normalScale: new THREE.Vector2(1, -1).multiplyScalar(BUMP[name] ?? 1.15) }); kind = 'surface'; if (name === 'platfloor') o.color = new THREE.Color(.95, .94, .93);
+  } else if (name === 'signs3') o.map = tex('signs3.jpg', true, false), o.roughness = .35;
+  else if (name === 'signs2') o.map = tex('signs2.jpg', true, false), o.roughness = .35;
   else if (name === 'gutter') Object.assign(o, { map: tex('gutter.png', true, false), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 1 });
   else if (name === 'signs') o.map = tex('signs.jpg', true, false), o.roughness = .42;
   else if (name === 'interior') { const t = tex('interior.jpg', true, false); return cache[key] = new THREE.MeshBasicMaterial({ map: t, color: 0xd8d2c6 }); }
@@ -105,12 +111,15 @@ function material(name, group) {
     else if (name === 'glassblock') Object.assign(o, { color: new THREE.Color(.55, .62, .56), emissive: new THREE.Color(.72, .80, .72), emissiveIntensity: .55, roughness: .25, side: THREE.DoubleSide });
     else if (name === 'glassc') Object.assign(o, { color: new THREE.Color(.2, .25, .25), roughness: .03, transparent: true, opacity: .18, depthWrite: false, side: THREE.DoubleSide });
     else if (/^car|^red$|postbox/.test(name)) { m = new THREE.MeshPhysicalMaterial({ ...o, roughness: .42, metalness: /silver|grey|blue/.test(name) ? .35 : 0, clearcoat: 1, clearcoatRoughness: .05 }); }
+    else if (name === 'water') o.roughness = .06; else if (name === 'railtop') o.metalness = .35, o.roughness = .42;
+    else if (/^col_/.test(name)) o.color = new THREE.Color(...name.split('_').slice(1, 4).map(v => v / 255));
     else if (name === 'steel' || name === 'rim') o.metalness = .55, o.roughness = .42;
     else if (name === 'black' || name === 'navy') o.roughness = .35;
   }
   m ||= new THREE.MeshStandardMaterial(o);
   if (lit) m.lightMap = room ? lightIn : lightMap;
-  if (lit || group === 'far' || group === 'train') m.side = THREE.DoubleSide;
+  if (group === 'stn') m.vertexColors = true;
+  if (lit || /far|train|stn|line/.test(group)) m.side = THREE.DoubleSide;
   if (name.startsWith('glass')) m.userData.street = 1; if (/^car|^red$/.test(name)) m.userData.street = 1;
   return cache[key] = weather(m, kind);
 }
@@ -131,33 +140,36 @@ function heights(mesh) { // where the pavement is, from the model itself
 }
 const street = (x, z) => { const i = Math.floor((x - H.x0) * H.s), j = Math.floor((z - H.z0) * H.s); return hmap && i >= 0 && j >= 0 && i < H.w && j < H.h && hmap[(j * H.w + i) * 4 + 3] > 128 ? .125 : 0; };
 
-let floors = [], gates = [], esc = null;
+let sun = null, line = null, serv = null, stations = [], aboard = null, meta = null; const sound = new Sound(), pool = new Map();
+let traffic = null; let floors = [], gates = [], esc = null;
 const inside = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 // highest floor within a step's reach, so you can be under the tracks or on the platform above
 function ground(x, z, from) { let h = street(x, z);
   for (const f of floors) { if (!inside(x, -z, f.p)) continue; let v = f.z; if (f.r) { const r = f.r; v = r[r.length - 1][1]; for (let i = 0; i < r.length - 1; i++) if (x <= r[i + 1][0]) { v = r[i][1] + (r[i + 1][1] - r[i][1]) * Math.max(0, (x - r[i][0]) / (r[i + 1][0] - r[i][0])); break; } } if (v <= from + .62 && v > h) h = v; }
   return h; }
+async function packed(file) { const j = await (await fetch(file)).json(), q = Uint8Array.from(atob(j.glb.join('')), c => c.charCodeAt(0)); return new GLTFLoader().parseAsync(await new Response(new Blob([q]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), ''); }
 async function model() { // the Blender model, stored as text so that shared links can load it too
   const res = await fetch('model.json'), rd = res.body.getReader(), parts = []; let n = 0;
-  for (;;) { const { done: end, value } = await rd.read(); if (end) break; parts.push(value); n += value.length; got.world = Math.min(5, n / 1350556); bump(); }
+  for (;;) { const { done: end, value } = await rd.read(); if (end) break; parts.push(value); n += value.length; got.world = Math.min(5, n / 385000); bump(); }
   const packed = Uint8Array.from(atob(JSON.parse(await new Blob(parts).text()).glb.join('')), c => c.charCodeAt(0));
   const bin = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   return new GLTFLoader().parseAsync(bin, '');
 }
 async function load() {
-  const [glb, sky, light, light2, world] = await Promise.all([
-    model(),
+  const [glb, bits, sky, light, light2, world] = await Promise.all([
+    model(), packed('props.json'),
     later(files.sky), later(files.light), later(files.light2), fetch('world.json').then(r => r.json())]);
   sky.mapping = THREE.EquirectangularReflectionMapping; sky.colorSpace = THREE.SRGBColorSpace;
   scene.background = sky; scene.backgroundIntensity = 1.3; const pm = new THREE.PMREMGenerator(renderer);
   scene.environment = pm.fromEquirectangular(sky).texture; scene.environmentIntensity = 1.0;
   for (const l of [light, light2]) { l.channel = 1; l.flipY = false; l.anisotropy = 4; } lightMap = light; lightIn = light2;
 
-  const sun = new THREE.DirectionalLight(new THREE.Color(1, .93, .82), 5.2), d = new THREE.Vector3(-.342 * .743, .669, .94 * .743).normalize(), mid = new THREE.Vector3(-2, 0, 30);
+  sun = new THREE.DirectionalLight(new THREE.Color(1, .93, .82), 5.2); const d = new THREE.Vector3(-.342 * .743, .669, .94 * .743).normalize(), mid = new THREE.Vector3(-2, 0, 30);
+  sun.userData.d = d;
   sun.position.copy(mid).addScaledVector(d, 170); sun.target.position.copy(mid); sun.castShadow = true; sun.shadow.mapSize.setScalar(Math.min(4096, renderer.capabilities.maxTextureSize));
-  Object.assign(sun.shadow.camera, { left: -52, right: 52, top: 62, bottom: -62, near: 20, far: 330 }); sun.shadow.bias = -.00025; sun.shadow.normalBias = .03; scene.add(sun, sun.target);
+  Object.assign(sun.shadow.camera, { left: -52, right: 52, top: 62, bottom: -62, near: 20, far: 330 }); sun.shadow.bias = -.00025; sun.shadow.normalBias = .03; scene.add(sun, sun.target); 
 
-  const byName = {}; glb.scene.children.slice().forEach(o => byName[o.name] = o);
+  const byName = {}; bits.scene.children.slice().forEach(o => byName[o.name] = o); glb.scene.children.slice().forEach(o => byName[o.name] = o);
   for (const [n, o] of Object.entries(byName)) o.traverse(q => { if (q.isMesh) { q.material = material(q.material.name, n); q.castShadow = !/glass|glow|sigg|interior/.test(q.material.name) && n !== 'far'; q.receiveShadow = true; } });
   scene.add(byName.inside, byName.static, byName.far, byName.props); heights(byName.static);
   byName.far.traverse(q => { if (q.isMesh) q.castShadow = true; });
@@ -166,18 +178,20 @@ async function load() {
   for (const [n, list] of [['tree', world.trees.filter(t => !near(t))], ['tree2', world.trees.filter(near)]]) byName[n].traverse(q => { if (!q.isMesh) return;
     if (q.material.name === 'leaf') { const p = q.geometry.attributes.position, m = q.geometry.attributes.normal, v = new THREE.Vector3(); q.geometry.computeBoundingBox(); const c = q.geometry.boundingBox.getCenter(new THREE.Vector3()); c.y -= 1; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).sub(c).normalize(); m.setXYZ(i, v.x, v.y, v.z); } }
     const I = new THREE.InstancedMesh(q.geometry, q.material, list.length); list.forEach(([x, y, s, r], i) => I.setMatrixAt(i, M.compose(new THREE.Vector3(x, 0, -y), Q.setFromAxisAngle(Y, r), new THREE.Vector3(s, s, s)))); I.castShadow = I.receiveShadow = true; I.frustumCulled = false; scene.add(I); });
-  trains = [[byName.train, -5.95, 1, 0], [byName.train.clone(), 8.75, -1, 31]].map(([o, z, dir, off]) => { o.position.set(400, 9.32, z); scene.add(o); return { o, dir, off }; });
+  line = new Line(await fetch('line.json').then(r => r.json())); serv = new Service(line); await rolling(byName); 
   for (const c of world.coll) { const open = !Array.isArray(c), p = open ? c.p : c, [lo, hi] = open ? c.z : [-1, 8]; for (let i = 0; i < p.length - (open ? 1 : 0); i++) { const a = p[i], b = p[(i + 1) % p.length]; segs.push([a[0], -a[1], b[0], -b[1], lo, hi]); } }
   floors = world.floors; gates = world.gates.map(([x, y, w]) => flaps(x, -y, w)); esc = world.esc; escalator(); crowd(byName);
+  stationsIn();
   await new Promise(r => { const t = setInterval(() => { if (!pending) { clearInterval(t); r(); } }, 60); });
-  renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam);
+  scenery(byName); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam);
   // what the shop windows and cars reflect: the street itself
   const rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true }), cc = new THREE.CubeCamera(.3, 500, rt); cc.position.set(1.5, 2.2, 33); scene.add(cc);
   const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; cc.update(renderer, scene); renderer.toneMapping = tm; streetEnv = pm.fromCubemap(rt.texture).texture;
   for (const m of Object.values(cache)) if (m.userData.street) { m.envMap = streetEnv; m.needsUpdate = true; }
-  go.disabled = false; go.textContent = 'Walk around'; ready = true;
+  go.disabled = false; go.textContent = 'Walk around'; ready = true; traffic = new Street({ scene, packed, weather, world, clock: () => clock }); traffic.env = streetEnv; traffic.load().then(() => window.__cars = 1);
+  folk().catch(e => console.error(e)).then(() => { window.__folk = 1; stationNear(line.s, true); });
 }
-let pending = true, ready = false; THREE.DefaultLoadingManager.onLoad = () => pending = false; THREE.DefaultLoadingManager.onStart = () => pending = true;
+let pending = true; THREE.DefaultLoadingManager.onLoad = () => pending = false; THREE.DefaultLoadingManager.onStart = () => pending = true;
 load().catch(e => { console.error(e); go.textContent = 'This could not load. Refresh to try again.'; });
 
 // ---------- moving things ----------
@@ -188,22 +202,18 @@ function escalator() { const n = Math.round((esc.x1 - esc.x0) / .38), g = new TH
 const PAL = { skin: [[.52, .33, .23], [.20, .11, .07], [.62, .42, .31], [.35, .20, .12], [.43, .27, .17]], hair: [[.02, .016, .013], [.10, .06, .03], [.30, .27, .24], [.03, .02, .015]], top: [[.05, .07, .14], [.32, .33, .35], [.36, .06, .06], [.60, .58, .53], [.06, .18, .12], [.50, .34, .08], [.03, .03, .035], [.20, .28, .40]], leg: [[.07, .11, .20], [.03, .03, .035], [.33, .27, .19], [.16, .17, .19]] };
 const people = [];
 function crowd(by) {
-  const tint = (part, c) => { const g = []; by['man_' + part].traverse(q => { if (!q.isMesh) return; const e = q.geometry.clone(); for (const k of Object.keys(e.attributes)) if (!/position|normal/.test(k)) e.deleteAttribute(k); const n = e.attributes.position.count, a = new Float32Array(n * 3), v = c[q.material.name] || COL[q.material.name] || [.3, .13, .11]; for (let i = 0; i < n; i++) a.set(v, i * 3); e.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.push(e); }); return merge(g); };
-  const mat = weather(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .82 }), 'person');
   const hall = [[-9.8, -28.4], [-13.8, -25.7], [-20, -24.4], [-28.6, -22], [-34.6, -18.6], [-36.68, -15.2], [-36.68, -11.2], [-36.6, -8.2], [-33, -2.6], [-30.4, -.75], [-29.6, -.75], [-11, -.75], [-8.4, -1], [-3, -3.4], [1, -4.6]], back = hall.map(([x, y]) => [x + (x < -33 && x > -37 ? -2.34 : 0), y + (y > -1.2 && x < -10 && x > -31 ? -.9 : .35)]);
   const W = [[-11, -38.5], [-12.7, -54], [-14.6, -70], [-16.2, -84]], E = [[8.0, -14.5], [7.9, -34], [7.7, -55]], N = [[-5.1, -9], [-5.0, 10], [-5.8, 23], [-7.2, 40]];
   const list = [[W, 0], [W, .45, .7], [W, .8, -.5], [E, .1], [E, .6, .5], [E, .85, -.4], [hall, 0], [hall, .42], [back, .7], [back, .25], [N, .3], [[[7.2, -61.2]], 0, 0, Math.PI], [[[7.0, -59.9]], 0, 0, 2.6], [[[9.5, -5.9]], 0, 0, -1.5], [[[13.6, -5.4]], 0, 0, -1.9], [[[21, 2.6]], 0, 0, 1.4], [[[31.5, 2.9]], 0, 0, 1.8], [[[-31.9, -19.7]], 0, 0, 1.05], [[[42, -4.3]], 0, 0, -1.6]];
-  list.forEach(([path, t0, side = 0, face], i) => {
-    const pick = (a, k) => a[(i * k + (i >> 2)) % a.length], c = { P_skin: pick(PAL.skin, 1), P_hair: pick(PAL.hair, 3), P_top: pick(PAL.top, 3), P_leg: pick(PAL.leg, 1), P_shoe: i % 3 ? [.02, .02, .022] : [.6, .6, .58], skinlip: pick(PAL.skin, 1).map((v, k) => v * (k ? .55 : .85)) };
-    const add = (part, parent, x, y, z) => { const m = new THREE.Mesh(tint(part, c), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
-    const root = new THREE.Group(), body = new THREE.Group(); root.add(body); add('torso', body, 0, 0, 0); if (i % 3 === 1) add('pack', body, 0, 0, 0); const P = { root, body, thigh: [], shin: [], up: [], fore: [] };
-    for (const s of [-1, 1]) { const t = add('thigh', body, 0, .9, -s * .088), k = add('shin', t, 0, -.43, 0), u = add('upper', body, 0, 1.375, -s * .20), f = add('fore', u, 0, -.27, 0); P.thigh.push(t); P.shin.push(k); P.up.push(u); P.fore.push(f); u.rotation.x = s * .10; }
-    const h = .93 + (i * 37 % 13) / 100; root.scale.set(h, h, h * (i % 4 === 2 ? .92 : 1)); scene.add(root);
-    let len = 0; const cum = [0]; for (let j = 1; j < path.length; j++) cum.push(len += Math.hypot(path[j][0] - path[j - 1][0], path[j][1] - path[j - 1][1]));
-    Object.assign(P, { path, cum, len, d: t0 * len, dir: i % 2 ? 1 : -1, side, v: 1.15 + (i * 53 % 40) / 100, ph: i, wait: 0, feet: path[0][0] < -8 || path.length > 1 ? 0 : 10.1, face, yaw: face ?? 0, fresh: true }); if (path.length === 1 && path[0][1] < -15) P.feet = .125; people.push(P);
-  });
+  list.forEach(([path, t0, side = 0, face], i) => { const P = { root: new THREE.Group() }; scene.add(P.root); let len = 0; const cum = [0]; for (let j = 1; j < path.length; j++) cum.push(len += Math.hypot(path[j][0] - path[j - 1][0], path[j][1] - path[j - 1][1]));
+    Object.assign(P, { path, cum, len, d: t0 * len, dir: i % 2 ? 1 : -1, side, v: 1.25, ph: i, wait: 0, feet: path[0][0] < -8 || path.length > 1 ? 0 : 10.1, face, yaw: face ?? 0, fresh: true }); if (path.length === 1 && path[0][1] < -15) P.feet = .125; people.push(P); });
 }
-function merge(g) { const n = g.reduce((s, e) => s + (e.index ? e.index.count : e.attributes.position.count), 0), out = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) { const a = new Float32Array(n * 3); let o = 0; for (const e of g) { const t = e.index ? e.toNonIndexed() : e; a.set(t.attributes[k].array, o); o += t.attributes[k].array.length; } out.setAttribute(k, new THREE.BufferAttribute(a, 3)); } return out; }
+// eight scanned-style people (Microsoft Rocketbox, MIT licence), each used a few times, brought in once the street is up
+async function folk() { const L = (await fetch('people.json').then(r => r.json())).people;
+  for (let j = 0; j < L.length; j++) { const g = await packed(L[j].file.replace('.glb', '.json')).catch(() => null); if (!g) continue; g.scene.traverse(q => { if (q.isMesh) { q.castShadow = q.receiveShadow = true; q.frustumCulled = false; const m = q.material; if (!m.userData.done) { m.userData.done = 1; if (m.map) m.map.anisotropy = 4; weather(m, 'person'); } } });
+    people.forEach((P, i) => { if ((i * 5 + 3) % L.length !== j) return; const o = SkeletonUtils.clone(g.scene), k = .97 + (i * 37 % 7) / 100; o.scale.setScalar(k); P.mix = new THREE.AnimationMixer(o); const A = n => P.mix.clipAction(g.animations.find(c => c.name === n)); P.walk = A('walk'); P.idle = A('idle'); P.walk.play(); P.idle.play(); P.walk.time = i * .37 % L[j].walkCycle; P.idle.time = i * 1.3 % 5; P.v = L[j].walkSpeed * k; P.root.add(o); });
+    let n = 0; for (const v of pool.values()) { v.riders ||= []; const spot = RIDERS[(j + n * 3) % 8]; n++; if (!spot) continue; const o = SkeletonUtils.clone(g.scene), mix = new THREE.AnimationMixer(o); mix.clipAction(g.animations.find(c => c.name === 'idle')).play(); mix.update(j * 1.7); o.position.set(spot[0], .78, 0); o.userData.yaw = spot[1]; v.o.add(o); v.riders.push({ o, mix }); } } }
+const RIDERS = [[-25.9, 1.2], [-13.4, 2.4], [-5.1, .6], [3.6, 1.9], [12.4, 1.1], null, null, [22.3, 2.2]];
 function walkers(dt) {
   for (const P of people) {
     let sw = 0, x, y;
@@ -214,27 +224,74 @@ function walkers(dt) {
       if (P.fresh) P.feet = x > -11.2 && x < 2 && y > -6 ? 10.1 : x < -11.2 && x > -29.5 && y > -4 ? 2 + (x + 27) * .54 : .125;
     } else { [x, y] = P.path[0]; }
     const g = ground(x, -y, P.feet + (P.fresh ? 1.5 : 0)); P.feet += (g - P.feet) * (P.fresh ? 1 : Math.min(1, dt * 12)); P.fresh = false;
-    P.amp = (P.amp ?? sw) + (sw - (P.amp ?? sw)) * Math.min(1, dt * 6); if (sw) P.ph += dt * P.v * 4.6; const A = P.amp, idle = Math.sin(performance.now() / 900 + P.ph) * .012 * (1 - A);
-    P.root.position.set(x, P.feet + Math.abs(Math.cos(P.ph)) * .022 * A - .012 * A, -y); P.root.rotation.y = P.yaw; P.body.rotation.y = Math.sin(P.ph) * .06 * A + idle; P.body.rotation.z = -.03 * A;
-    for (const s of [0, 1]) { const f = P.ph + s * Math.PI; P.thigh[s].rotation.z = Math.sin(f) * .46 * A + .03; P.shin[s].rotation.z = -(.06 + A * (.10 + .78 * Math.max(0, Math.cos(f)) ** 1.4)); P.up[s].rotation.z = -Math.sin(f) * .40 * A + .03; P.fore[s].rotation.z = .16 + A * (.18 + .16 * Math.max(0, -Math.sin(f))); }
+    P.amp = (P.amp ?? sw) + (sw - (P.amp ?? sw)) * Math.min(1, dt * 6); const A = P.amp;
+    P.root.position.set(x, P.feet, -y); P.root.rotation.y = P.yaw; const far = Math.hypot(x - player.x, -y - player.z); P.root.visible = far < 130 && !!P.mix; if (P.mix && P.root.visible) { P.walk.setEffectiveWeight(A); P.idle.setEffectiveWeight(1 - A); if (far < 45 || (tick + i4++) % 3 === 0) { P.mix.update(dt + (P.lag || 0)); P.lag = 0; } else P.lag = (P.lag || 0) + dt; }
   }
 }
-function trainsAt(t) { let moving = false;
-  for (const T of trains) { const u = (t + T.off) % 62, stop = 33; let x = 999; if (u < 13) { const k = 1 - u / 13; x = stop - 235 * k * k * T.dir; } else if (u < 27) x = stop; else if (u < 42) { const k = (u - 27) / 15; x = stop + 250 * k * k * T.dir; }
-    T.o.visible = x < 900; if (T.o.visible) { T.o.position.x = x; if (x !== stop) moving = true; } } return moving; }
+let i4 = 0;
+// ---------- the line to West Ruislip ----------
+const TRAIN = { WHITE: [.74, .75, .76], RED: [.42, .018, .02], BLUE: [.03, .06, .26] };
+async function rolling(byName) {
+  let base = byName.train; meta = await fetch('train_meta.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  if (meta) { base = (await packed('train.json')).scene; base.traverse(q => { if (!q.isMesh) return; const m = q.material; if (!m.userData.done) { m.userData.done = 1; m.vertexColors = !!q.geometry.attributes.color; const n = m.name; if (n === 'GLOW') m.emissive?.set(0xffffff), m.emissiveIntensity = 1.6; if (n === 'GLASS') Object.assign(m, { transparent: true, opacity: .26, depthWrite: false, roughness: .04, metalness: 0, side: THREE.DoubleSide }); else weather(m, 'train'); } q.castShadow = !/GLASS|GLOW|SIGNS|LAMP/.test(m.name); q.receiveShadow = true; }); }
+  for (let i = 0; i < 3; i++) { const o = i ? base.clone() : base, D = {}; o.traverse(q => { if (/^door_\d|^lamp_/.test(q.name)) D[q.name] = q; }); for (const k in D) D[k].userData.x0 = D[k].position.x; o.visible = false; scene.add(o); pool.set('free' + i, { o, D }); }
+}
+function scenery(by) {
+  // one flat picture of the light tree, for the far ones
+  const tree = [], box = new THREE.Box3(); by.tree2.traverse(q => { if (q.isMesh) { q.geometry.computeBoundingBox(); box.union(q.geometry.boundingBox); tree.push([q.geometry, q.material]); } });
+  const R = Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z), h = box.max.y, rt = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), sc = new THREE.Scene(), oc = new THREE.OrthographicCamera(-R, R, h, 0, .1, 200); sc.environment = scene.environment; for (const [g, m] of tree) sc.add(new THREE.Mesh(g, m));
+  const L = sun.clone(); L.castShadow = false; L.intensity = 3.4; L.position.copy(sun.userData.d).multiplyScalar(50); L.target.position.set(0, 0, 0); sc.add(L, L.target); oc.position.set(20, 0, 60); oc.lookAt(0, 0, 0); oc.position.y = 0; const tm = renderer.toneMapping, cc = renderer.getClearAlpha(); renderer.toneMapping = THREE.NoToneMapping; renderer.setClearColor(0x2a3a18, 0); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, oc); renderer.setRenderTarget(null); renderer.toneMapping = tm; renderer.setClearColor(0, cc);
+  const g = new THREE.BufferGeometry(), p = [], u = []; for (const a of [0, Math.PI / 3, Math.PI * 2 / 3]) { const c = Math.cos(a) * R, s = Math.sin(a) * R; p.push(-c, 0, -s, c, 0, s, c, h, s, -c, 0, -s, c, h, s, -c, h, -s); u.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
+  const mats = {}, mat = n => mats[n] ||= material(n, 'line'), vmat = weather(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .86, side: THREE.DoubleSide, name: 'blocks' }), 'surface');
+  line.build({ mat, vmat, tree, card: { geo: g, mat: new THREE.MeshBasicMaterial({ map: rt.texture, alphaTest: .45, side: THREE.DoubleSide }) }, cross: serv.cross }); scene.add(line.group); line.update(-60, 0, 700); line.fast = true;
+}
+async function stationsIn() { const L = await fetch('stations.json').then(r => r.ok ? r.json() : null).catch(() => null); if (!L) return;
+  for (const q of Array.isArray(L) ? L : Object.values(L)) { const i = line.d.stops.findIndex(s => s.name.toLowerCase().replace(/ /g, '') === (q.file || q.name).toLowerCase().replace(/ |\.glb/g, '')); if (i < 1) continue; const S = line.d.stops[i], T = { ...line.at(S.s) }, W = (x, z) => toWorld(T, x, z);
+    for (const f of q.floor) { const P = f.p || f.poly || f.points || f, y = f.y ?? .78; floors.push({ p: P.map(([x, z]) => { const [a, b] = W(x, z); return [a, -b]; }), z: line.d.rail + y }); }
+    for (const w of [...q.solids, ...(q.edges || [])]) { const a = W(w[0], w[1]), b = W(w[2], w[3]); segs.push([...a, ...b, 8, 13]); }
+    const o = { i, S, T, file: q.file.replace('.glb', '.json'), trees: q.trees || [] }; stations.push(o); } }
+async function stationNear(s, all) { for (const o of stations) { const d = Math.abs(o.S.s - s); if (o.g) o.g.visible = d < 1100; else if ((all || d < 2300) && !o.busy) { o.busy = 1; packed(o.file).then(glb => { const g = glb.scene; g.traverse(q => { if (q.isMesh) { q.material = material(q.material.name, 'stn'); q.castShadow = !/glass|glow|signs/.test(q.material.name); q.receiveShadow = true; } }); g.position.set(o.T.x, line.d.rail, o.T.z); g.rotation.y = o.T.h; g.visible = Math.abs(line.s - o.S.s) < 1100; scene.add(o.g = g); }).catch(e => console.error(e)); } } }
+const DOORS = () => meta ? meta.doors : null, BODY = 1.31;
+let now = [], heard = {};
+// where every train is, which ones to draw, and what the player hears
+function trainsAt(t, dt = 0) { const ps = line.sOf(player.x, player.z); now = []; for (let k = 0; k < serv.n; k++) now.push(serv.state(k, t));
+  const want = now.map(T => [Math.abs(T.s - ps) - (aboard && aboard.k === T.k ? 1e4 : 0), T]).filter(q => q[0] < 760).sort((a, b) => a[0] - b[0]).slice(0, 3).map(q => q[1]), ids = new Set(want.map(T => T.k));
+  for (const [k, v] of [...pool]) if (typeof k === 'number' && !ids.has(k)) { pool.delete(k); v.o.visible = false; pool.set('free' + Math.random(), v); }
+  for (const T of want) { if (!pool.has(T.k)) { const f = [...pool.keys()].find(k => typeof k === 'string'); const v = pool.get(f); pool.delete(f); pool.set(T.k, v); } const { o, D } = pool.get(T.k); o.visible = true; o.position.set(T.x, line.d.rail, T.z); o.rotation.y = T.h; const close = aboard?.k === T.k || Math.hypot(T.x - player.x, T.z - player.z) < 60; for (const r of pool.get(T.k).riders || []) { const sg = T.side === 'L' ? 1 : -1; r.o.visible = close; r.o.position.z = sg * .78; r.o.rotation.y = sg * r.o.userData.yaw; if (close && dt) r.mix.update(dt); } if (meta) { const V = (n, v) => D[n] && (D[n].visible = v), W = !!(T.at ? T.at.west ?? T.west : T.west); V('lamp_head_L', W); V('lamp_tail_R', W); V('lamp_head_R', !W); V('lamp_tail_L', !W); } if (meta) for (const d of meta.doors) { const q = D[d.node]; if (q) q.position.x = q.userData.x0 + (d.side === T.side ? T.doors : 0) * d.slide; } }
+  if (dt) hear(want, ps, dt); }
+const say = x => { $('say').textContent = x; $('say').hidden = false; clearTimeout(say.t); say.t = setTimeout(() => $('say').hidden = true, 6500); sound.say(x); };
+function hear(list, ps, dt) { let best = null, bn = 0; for (const T of list) { const d = Math.max(0, Math.hypot(T.x - player.x, T.z - player.z) - 30), n = aboard?.k === T.k ? 1 : feet > 8 ? 1 / (1 + (d / 26) ** 2) : .25 / (1 + (d / 30) ** 2); if (n * (T.v + 3) > bn) bn = n * (T.v + 3), best = { v: T.v, near: n }; const h = heard[T.k] ||= {}; if (T.at?.doors && n > .1) { const key = T.i + '|' + Math.floor(clock / serv.period); if (h.open !== key && T.since > .8 && T.since < 3) { h.open = key; sound.slide(n); if (aboard?.k !== T.k && n > .5 && T.at.i !== 9) 0; } if (h.beep !== key && T.left < 4.4 && T.left > 2.5) { h.beep = key; sound.beeps(n); } if (h.shut !== key && T.left < 2.7 && T.left > 1) { h.shut = key; sound.slide(n); } } }
+  sound.run(dt, { ...(best || { v: 0, near: 0 }), aboard: !!aboard, indoor: feet < 9 && player.x < -9 && player.x > -42 && player.z > -4 && player.z < 28 });
+  if (aboard) { const T = now[aboard.k], N = T.next, key = T.i + (T.at ? 'a' : 'b'); if (aboard.said !== key) { if (!T.at && T.since > 5 && N.doors) { aboard.said = key; say(`The next station is ${N.name}.${N.last && N.i === 4 ? ' This train ends there.' : N.last ? ' Change there for the street.' : ''}`); } else if (!T.at && T.since > 5) { aboard.said = key; say('This train is turning round. Stay on and it goes back into the station.'); } else if (T.at?.doors && T.since > 1.6 && aboard.from !== T.i) { aboard.said = key; say(`This is ${T.at.name}. Please mind the gap.`); } else if (T.at?.doors) aboard.said = key; } } }
+// doorways: from the platform into the train and back
+function doorway(T, lx, lz) { if (T.doors < .75) return null; const sg = T.side === 'L' ? -1 : 1; if (lz * sg < .55 || lz * sg > 2.6) return null; if (!meta) return Math.abs(((lx + 40) % 8) - 4) < .6 ? { x: lx, w: 1.6 } : null; for (const d of gaps()) if (d.side === T.side && Math.abs(lx - d.x) < d.w / 2 + .02) return d; return null; }
+let GAPS = null; const gaps = () => GAPS ||= Object.values(meta.doors.reduce((m, d) => { const k = d.node.replace(/_[ab]$/, ''), q = m[k] ||= { side: d.side, xs: [] }; q.xs.push(d.x); q.x = q.xs.reduce((a, b) => a + b) / q.xs.length; q.w = d.width; return m; }, {}));
+function pushIn(p) { const R = .25; if (meta) for (const c of meta.solids) for (const b of (Array.isArray(c) ? (Array.isArray(c[0]) ? c : [c]) : c.boxes || [c])) { const [x0, x1, z0, z1] = Array.isArray(b) ? b : [b.x0, b.x1, b.z0, b.z1], cx = Math.max(x0, Math.min(x1, p[0])), cz = Math.max(z0, Math.min(z1, p[1])), dx = p[0] - cx, dz = p[1] - cz, q = dx * dx + dz * dz; if (q > 1e-9 && q < R * R) { const m = Math.sqrt(q); p[0] += dx / m * (R - m); p[1] += dz / m * (R - m); } else if (q <= 1e-9) { const e = [[p[0] - x0 + R, -1, 0], [x1 - p[0] + R, 1, 0], [p[1] - z0 + R, 0, -1], [z1 - p[1] + R, 0, 1]].sort((a, b) => a[0] - b[0])[0]; p[0] += e[1] * e[0]; p[1] += e[2] * e[0]; } } return p; }
+function sit() { if (!aboard || !meta) return; if (aboard.sat) { stand(); return; } const p = aboard.p, q = meta.seats.slice().sort((a, b) => Math.hypot(a.x - p[0], a.z - p[1]) - Math.hypot(b.x - p[0], b.z - p[1]))[0]; aboard.sat = q; aboard.p = [q.x, q.z]; player.yaw = now[aboard.k].h + (q.z > 0 ? 0 : Math.PI); player.pitch = 0; }
+function stand() { const q = aboard.sat; aboard.sat = null; aboard.p = [q.x, q.z > 0 ? .3 : -.3]; }
+function rideStep(dx, dz) { if (aboard.sat) { if (Math.hypot(dx, dz) < .004) return; stand(); } const T = now[aboard.k], c = Math.cos(T.h), s = Math.sin(T.h), p = aboard.p; p[0] += dx * c - dz * s; p[1] += dx * s + dz * c; const sg = T.side === 'L' ? -1 : 1, D = doorway(T, p[0], p[1]);
+  if (D && p[1] * sg > .8) { p[0] = Math.max(D.x - D.w / 2 + .22, Math.min(D.x + D.w / 2 - .22, p[0])); if (p[1] * sg > 1.72) { [player.x, player.z] = toWorld(T, p[0], p[1]); aboard = null; return; } }
+  else { pushIn(p); p[1] = Math.max(-.98, Math.min(.98, p[1])); p[0] = Math.max(-31, Math.min(31, p[0])); }
+  [player.x, player.z] = toWorld(T, p[0], p[1]); }
+function boardable() { for (const T of now) { if (T.doors < .75 || Math.abs(T.x - player.x) > 40) continue; const [lx, lz] = toLocal(T, player.x, player.z), D = doorway(T, lx, lz); if (D) return { T, lx, lz, D }; } return null; }
+function carry() { if (!aboard) return; const T = now[aboard.k], p = aboard.p; [player.x, player.z] = toWorld(T, p[0], p[1]); player.yaw += T.h - aboard.h; aboard.h = T.h; feet = 10.1; }
+function jumpOn(i = 0, west = 1) { clock = serv.due(i, west, clock); const k = serv.dueK; trainsAt(clock); const T = now[k]; aboard = { k, p: [meta ? meta.board?.[0] ?? 8.1 : 4, .1], h: T.h, from: T.i }; pushIn(aboard.p); carry(); player.yaw = T.h + Math.PI / 2; player.pitch = 0; if (meta) sit(); }
+function skip() { if (!aboard) return; const T = now[aboard.k]; if (!T.at && T.left > 14) clock += T.left - 12; else if (T.at && T.left > 5) clock += T.left - 4.6; trainsAt(clock); carry(); }
 const X4 = new THREE.Matrix4(); let clock = 0;
 function animate(dt) {
-  clock += dt; trainsAt(clock); walkers(dt);
+  clock += dt; traffic?.run(dt, player, aboard ? 9 : feet); trainsAt(clock, dt); carry(); line.update(player.x, player.z, fancy ? 700 : 450); if (tick % 20 === 0) stationNear(line.s); walkers(dt);
   const n = steps.count, run = esc.x1 - esc.x0, off = (clock * .55 / .38) % 1; for (let i = 0; i < n; i++) { const x = esc.x0 + (i + off) * run / (n - 1) - run / (n - 1), k = Math.max(0, Math.min(1, (x - esc.x0) / run)); steps.setMatrixAt(i, X4.makeTranslation(Math.max(esc.x0 - .1, Math.min(esc.x1 + .1, x)), esc.z0 + (esc.z1 - esc.z0) * k - .115, -(esc.y0 + esc.y1) / 2)); } steps.instanceMatrix.needsUpdate = true;
   for (const g of gates) { let d = feet < 3 ? Math.hypot(player.x - g.x, player.z - g.z) : 9; for (const P of people) if (P.len && P.feet < 3) d = Math.min(d, Math.hypot(P.root.position.x - g.x, P.root.position.z - g.z)); g.open += ((d < 1.7 ? 1 : 0) - g.open) * Math.min(1, dt * 9); g.a.rotation.y = g.open * 1.5; g.b.rotation.y = Math.PI - g.open * 1.5; }
 }
 
 // ---------- walking ----------
 const keys = {}, el = renderer.domElement; let playing = false;
-const begin = () => { if (!ready) return; playing = true; $('start').hidden = true; $('jump').hidden = false; el.requestPointerLock?.()?.catch?.(() => {}); };
+const begin = () => { if (!ready) return; playing = true; $('start').hidden = true; $('jump').hidden = false; sound.start(); el.requestPointerLock?.()?.catch?.(() => {}); };
 go.onclick = begin;
-for (const k of Object.keys(SPOTS)) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { spot(k); b.blur(); }; $('jump').append(b); }
-addEventListener('keydown', e => { keys[e.code] = 1; if (playing && /Arrow|Space/.test(e.code)) e.preventDefault(); const n = +e.key; if (playing && n >= 1 && n <= 5) spot(Object.keys(SPOTS)[n - 1]); });
+for (const k of Object.keys(SPOTS)) { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { aboard = null; spot(k); b.blur(); }; $('jump').append(b); }
+addEventListener('keydown', e => { keys[e.code] = 1; if (playing && /Arrow|Space/.test(e.code)) e.preventDefault(); const n = +e.key; if (playing && n >= 1 && n <= 5) { aboard = null; spot(Object.keys(SPOTS)[n - 1]); } if (playing && e.code === 'KeyT') jumpOn(); if (playing && e.code === 'KeyN') skip(); if (playing && e.code === 'KeyF') sit(); if (playing && e.code === 'KeyM') mute(); });
+const mute = () => { sound.set(!sound.on); $('mute').textContent = sound.on ? 'Sound on' : 'Sound off'; };
+$('mute').onclick = e => { mute(); e.target.blur(); }; $('board').onclick = e => { jumpOn(); e.target.blur(); }; $('sit').onclick = e => { sit(); e.target.blur(); }; $('skip').onclick = e => { skip(); e.target.blur(); };
 addEventListener('keyup', e => keys[e.code] = 0); addEventListener('blur', () => { for (const k in keys) keys[k] = 0; });
 const look = (dx, dy, k) => { player.yaw -= dx * k; player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - dy * k)); };
 el.addEventListener('mousemove', e => { if (playing && (document.pointerLockElement === el || e.buttons)) look(e.movementX, e.movementY, .0022); });
@@ -245,20 +302,20 @@ el.addEventListener('touchmove', e => { e.preventDefault(); if (!playing) return
 for (const n of ['touchend', 'touchcancel']) el.addEventListener(n, e => { for (const t of e.changedTouches) { if (T[t.identifier]?.move) stick = [0, 0]; delete T[t.identifier]; } });
 function push() { const R = .34;
   for (let k = 0; k < 2; k++) for (const [ax, az, bx, bz, lo, hi] of segs) { if (feet < lo || feet > hi) continue; const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz; let t = l ? ((player.x - ax) * dx + (player.z - az) * dz) / l : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; const ex = player.x - ax - dx * t, ez = player.z - az - dz * t, q = ex * ex + ez * ez; if (q < R * R && q > 1e-9) { const m = Math.sqrt(q); player.x += ex / m * (R - m); player.z += ez / m * (R - m); } }
-  player.x = Math.max(-60, Math.min(127, player.x)); player.z = Math.max(-140, Math.min(185, player.z)); }
+  if (player.x > -900) { player.x = Math.max(-60, Math.min(127, player.x)); player.z = Math.max(-140, Math.min(185, player.z)); } }
 function step(dt) {
   const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - stick[1], r = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick[0], n = Math.max(1, Math.hypot(f, r)), v = (keys.ShiftLeft || keys.ShiftRight ? 7.5 : 3.1) * dt / n;
   const sx = (-Math.sin(player.yaw) * f + Math.cos(player.yaw) * r) * v, sz = (-Math.cos(player.yaw) * f - Math.sin(player.yaw) * r) * v, k = Math.ceil(Math.hypot(sx, sz) / .15) || 1;
-  for (let i = 0; i < k; i++) { player.x += sx / k; player.z += sz / k; push(); }
+  for (let i = 0; i < k; i++) { if (aboard) { rideStep(sx / k, sz / k); continue; } player.x += sx / k; player.z += sz / k; if (feet > 9.5) { const B = boardable(); if (B) { const sg = B.T.side === 'L' ? -1 : 1, x = Math.max(B.D.x - B.D.w / 2 + .22, Math.min(B.D.x + B.D.w / 2 - .22, B.lx)); [player.x, player.z] = toWorld(B.T, x, B.lz); if (B.lz * sg < 1.5) aboard = { k: B.T.k, p: [x, B.lz], h: B.T.h, from: B.T.i }; continue; } } push(); traffic?.push(player, feet); }
   if (f || r) player.bob += dt * (keys.ShiftLeft ? 13 : 8.5);
   if (esc && player.x > esc.x0 && player.x < esc.x1 && -player.z > esc.y0 - .1 && -player.z < esc.y1 + .1 && feet > .2) player.x += .55 * dt;
-  feet += (ground(player.x, player.z, feet) - feet) * Math.min(1, dt * 14); player.y = feet + 1.68 + Math.sin(player.bob) * .018;
+  if (!aboard) feet += (Math.max(ground(player.x, player.z, feet), player.x < -900 ? 10.1 : -9) - feet) * Math.min(1, dt * 14); else feet = 10.1; player.y = feet + (aboard ? aboard.sat ? aboard.sat.eye - .78 + .04 : 1.6 : 1.68) + Math.sin(player.bob) * (aboard ? .006 : .018);
 }
-const place = (x, z) => feet > 9 ? 'Platforms' : feet > .6 ? 'Up to the platforms' : x < -14.4 && z > 10.6 && z < 27.8 ? 'Ticket hall' : x < -9 && z < 10.6 && z > -4 ? 'Under the tracks' : z < -24 ? 'North of the bridge' : z < 11 ? 'Under the railway bridge' : z < 36 ? 'Greenford Station' : z < 90 ? 'Oldfield Lane North' : 'Oldfield Lane North, the houses';
+const place = (x, z) => aboard ? (now[aboard.k].at?.doors ? `On the train, at ${now[aboard.k].at.name}` : now[aboard.k].next.doors ? `On the train. Next: ${now[aboard.k].next.name}` : 'On the train, turning round') : x < -900 ? stations.map(o => o.S).concat(line.d.stops).sort((a, b) => Math.abs(a.s - line.s) - Math.abs(b.s - line.s))[0].name + ' platform' : feet > 9 ? 'Platforms' : feet > .6 ? 'Up to the platforms' : x < -14.4 && z > 10.6 && z < 27.8 ? 'Ticket hall' : x < -9 && z < 10.6 && z > -4 ? 'Under the tracks' : z < -24 ? 'North of the bridge' : z < 11 ? 'Under the railway bridge' : z < 36 ? 'Greenford Station' : z < 90 ? 'Oldfield Lane North' : 'Oldfield Lane North, the houses';
 let last = performance.now(), slow = 0, tick = 0, fancy = true, where = '';
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000), raw = now - last; last = now; if (!ready) return;
-  if (playing) { step(dt); const w = place(player.x, player.z); if (w !== where) $('where').textContent = where = w; } else if (!reduce) player.yaw += Math.sin(now / 5200) * .00012;
+  $('ride').hidden = !playing; if (playing) { step(dt); $('skip').hidden = $('sit').hidden = !aboard; if (aboard) $('sit').textContent = aboard.sat ? 'Stand up' : 'Sit down'; const w = place(player.x, player.z); if (w !== where) $('where').textContent = where = w; } else if (!reduce) player.yaw += Math.sin(now / 5200) * .00012;
   draw(dt);
   if (playing && raw > 34 && raw < 400) { if (++slow > 70) { slow = 0; if (ratio > 1) setRatio(Math.max(1, ratio * .8)); else if (fancy) fancy = false; else if (ratio > .65) setRatio(ratio * .85); } } else slow = Math.max(0, slow - .5);
 }
@@ -270,12 +327,14 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value
   void main(){ vec3 c=texture2D(tDiffuse,u).rgb; float l=dot(c,vec3(.3,.6,.1)); c=mix(vec3(l),c,.90); c+=(vec3(.012,.006,-.010))*smoothstep(.3,.9,l)+vec3(-.004,.002,.010)*(1.-smoothstep(0.,.35,l)); c=mix(c,c*c*(3.-2.*c),.14);
   vec2 d=u-.5; c*=1.-dot(d,d)*.34; c+=(fract(sin(dot(gl_FragCoord.xy+t,vec2(12.9898,78.233)))*43758.5453)-.5)*.022; gl_FragColor=vec4(c,1.); }` }); composer.addPass(grade);
 const setRatio = r => { ratio = r; renderer.setPixelRatio(r); composer.setPixelRatio(r); };
-let eye = .98;
+let eye = .98, sunMode = 0;
+function sunAt(follow, x, z) { const c = sun.shadow.camera; if (!follow) { if (sunMode) { sunMode = 0; Object.assign(c, { left: -52, right: 52, top: 62, bottom: -62 }); c.updateProjectionMatrix(); place3(-2, 0, 30); } return; } if (!sunMode) { sunMode = 1; Object.assign(c, { left: -46, right: 46, top: 46, bottom: -46 }); c.updateProjectionMatrix(); } place3(x, 9, z); }
+const place3 = (x, y, z) => { sun.target.position.set(x, y, z); sun.position.copy(sun.target.position).addScaledVector(sun.userData.d, 170); };
 function draw(dt) {
-  const x = player.x, z = player.z, want = feet > 9 ? 1.38 : x < -14.4 && z > 10.6 && z < 27.8 ? 1.25 : x < -9 && x > -42 && z <= 10.6 && z > -4 ? 1.3 : z < 9 && z > -23 ? 1.75 : z <= -23 ? 1.15 : .98; eye += (want - eye) * (dt ? Math.min(1, dt * 1.6) : 1); renderer.toneMappingExposure = eye; // eyes adjusting to indoors
-  animate(dt); if (++tick % (fancy ? 2 : 5) === 0 || !dt) renderer.shadowMap.needsUpdate = true;
+  animate(dt); const x = player.x, z = player.z, away = line.s > 170 || line.s < -100, want = aboard ? 1.3 : away ? 1.02 : feet > 9 ? 1.38 : x < -14.4 && z > 10.6 && z < 27.8 ? 1.25 : x < -9 && x > -42 && z <= 10.6 && z > -4 ? 1.3 : z < 9 && z > -23 ? 1.75 : z <= -23 ? 1.15 : .98; eye += (want - eye) * (dt ? Math.min(1, dt * 1.6) : 1); renderer.toneMappingExposure = eye; // eyes adjusting to indoors
+  sunAt(away || aboard, x, z); if (++tick % (fancy ? aboard ? 1 : 2 : 5) === 0 || !dt) renderer.shadowMap.needsUpdate = true;
   cam.position.set(x, player.y, z); cam.rotation.set(player.pitch, player.yaw, 0, 'YXZ'); grade.uniforms.t.value = tick % 61; if (fancy) composer.render(); else renderer.render(scene, cam);
 }
 requestAnimationFrame(frame);
 addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); });
-if (location.hostname === 'localhost') Object.assign(window, { __t: { player, draw, spot, renderer, scene, cam, SPOTS, train: v => clock = v, feet: v => v === undefined ? feet : (feet = v), info: () => renderer.info, ready: () => ready, step, keys, segs } });
+if (location.hostname === 'localhost') Object.assign(window, { __t: { player, draw, spot, renderer, scene, cam, SPOTS, train: v => clock = v, clock: () => clock, quiet: dt => { tick++; step(dt); animate(dt); }, calls: () => { renderer.info.autoReset = false; renderer.info.reset(); renderer.shadowMap.needsUpdate = false; renderer.render(scene, cam); const a = { ...renderer.info.render }; renderer.info.reset(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); const b = { ...renderer.info.render }; renderer.info.autoReset = true; return [a.calls, a.triangles, b.calls, b.triangles]; }, state: () => ({ x: +player.x.toFixed(1), z: +player.z.toFixed(1), feet: +feet.toFixed(2), s: +line.s.toFixed(0), on: aboard && [aboard.k, ...aboard.p.map(v => +v.toFixed(2))], w: place(player.x, player.z) }), serv: () => serv, now: () => now, jumpOn, skip, sit, pool, aboard: v => v === undefined ? aboard : (aboard = v), line: () => line, stations: () => stations, meta: () => meta, sunAt, traffic: () => traffic, feet: v => v === undefined ? feet : (feet = v), info: () => renderer.info, ready: () => ready, step, keys, segs } });
