@@ -38,3 +38,4 @@ export function bake(o) {
   });
   if (solid.length) { const m = new THREE.Mesh(mergeGeometries(solid), bakedMaterial); m.castShadow = m.receiveShadow = true; out.add(m); } return out;
 }
+// test
