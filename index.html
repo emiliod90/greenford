@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Greenford</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#a9cbe8;font:15px/1.4 system-ui,sans-serif;color:#fff}
+  canvas{display:block}
+  .hud{position:fixed;left:16px;text-shadow:0 1px 3px #000a;pointer-events:none}
+  #where{top:14px;font-size:22px;font-weight:600} #where small{display:block;font-size:13px;font-weight:400}
+  #credit{bottom:8px;font-size:11px;opacity:.85} #note{bottom:34px;font-size:15px}
+  #start{position:fixed;inset:0;display:grid;place-items:center;background:#0006;cursor:pointer;text-align:center}
+  #start div{background:#16242fee;padding:26px 34px;border-radius:12px;max-width:430px} #start h1{margin:0 0 8px}
+  kbd{background:#fff2;border-radius:4px;padding:1px 6px;font:inherit}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+<div class="hud" id="where"></div>
+<div class="hud" id="note"></div>
+<div class="hud" id="credit">© OpenStreetMap contributors · Contains Environment Agency information © Environment Agency and/or database right</div>
+<div id="start"><div><h1>Greenford</h1><p id="msg">Loading the streets…</p>
+<p><kbd>W A S D</kbd> walk · mouse to look · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump<br><kbd>F</kbd> fly · <kbd>V</kbd> change view · <kbd>P</kbd> copy this spot<br><kbd>1</kbd>–<kbd>4</kbd> jump to an area</p></div></div>
+<script type="module" src="./engine/main.js"></script>
+</html>

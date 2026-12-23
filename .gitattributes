@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.glb binary
+*.png binary
+*.jpg binary
+areas/*/base/** linguist-generated
+vendor/** linguist-vendored

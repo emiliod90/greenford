@@ -1,0 +1,67 @@
+{
+  "name": "Greenford",
+  "owner": "messipascal58-rgb",
+  "bounds": {
+    "west": -650,
+    "east": 650,
+    "south": -650,
+    "north": 650
+  },
+  "start": {
+    "x": -97.4,
+    "z": -6.9,
+    "facing": 315
+  },
+  "mood": {
+    "sky": "#a9cbe8",
+    "sun": "#fff1d6",
+    "sunStrength": 2.6,
+    "haze": 900
+  },
+  "palette": {},
+  "clear": [],
+  "things": [
+    "welcome-bench"
+  ],
+  "base": [
+    "soft_-1_-1.glb",
+    "soft_-1_0.glb",
+    "soft_0_-1.glb",
+    "solid_-1_-1.glb",
+    "solid_-1_-2.glb",
+    "solid_-1_-3.glb",
+    "solid_-1_0.glb",
+    "solid_-1_1.glb",
+    "solid_-1_2.glb",
+    "solid_-2_-1.glb",
+    "solid_-2_-2.glb",
+    "solid_-2_-3.glb",
+    "solid_-2_0.glb",
+    "solid_-2_1.glb",
+    "solid_-2_2.glb",
+    "solid_-3_-1.glb",
+    "solid_-3_-2.glb",
+    "solid_-3_-3.glb",
+    "solid_-3_0.glb",
+    "solid_-3_1.glb",
+    "solid_-3_2.glb",
+    "solid_0_-1.glb",
+    "solid_0_-2.glb",
+    "solid_0_-3.glb",
+    "solid_0_0.glb",
+    "solid_0_1.glb",
+    "solid_0_2.glb",
+    "solid_1_-1.glb",
+    "solid_1_-2.glb",
+    "solid_1_-3.glb",
+    "solid_1_0.glb",
+    "solid_1_1.glb",
+    "solid_1_2.glb",
+    "solid_2_-1.glb",
+    "solid_2_-2.glb",
+    "solid_2_-3.glb",
+    "solid_2_0.glb",
+    "solid_2_1.glb",
+    "solid_2_2.glb"
+  ]
+}

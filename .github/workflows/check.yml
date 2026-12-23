@@ -1,0 +1,15 @@
+name: check
+on: { pull_request: {} }
+permissions: { contents: read }
+jobs:
+  world:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # the rules come from main, so a change cannot loosen its own check
+      - run: git checkout origin/main -- tools/check.mjs OWNERS.json
+      - run: node tools/check.mjs --author "$AUTHOR" --base origin/main
+        env: { AUTHOR: "${{ github.event.pull_request.user.login }}" }

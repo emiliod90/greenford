@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["Bash(npm run:*)", "Bash(node tools/:*)", "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git fetch:*)", "Bash(git switch:*)", "Bash(git add:*)", "Bash(git commit:*)", "Bash(gh pr:*)"],
+    "deny": ["Bash(git push origin main:*)", "Bash(git push --force:*)", "Bash(git push -f:*)", "Bash(git reset --hard:*)", "Read(./vendor/**)", "Read(./data/osm.json)", "Read(./**/*.glb)", "Read(./areas/*/base/**)", "Edit(./vendor/**)", "Edit(./areas/*/base/**)"]
+  }
+}
