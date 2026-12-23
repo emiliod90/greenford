@@ -1,0 +1,9 @@
+Greenford Station street: credits
+
+Street and line layout: (c) OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright
+Bus: "London Bus 3D" by Vasyl Pavlyuchok, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), modified: adverts removed, resized, new wheels, lamps, plates and blind.
+People and their movements: Microsoft Rocketbox Avatar Library, (c) 2020 Microsoft, MIT licence (see LICENSE-Rocketbox.txt). Clothes recoloured, bags added.
+Surfaces (brick, paving, road, stone, tiles, grass, leaves): Poly Haven and ambientCG, CC0, from the zuujis-cc0 repositories on GitHub. Some recoloured.
+Sign lettering: Inter (OFL) and Hammersmith One (OFL).
+3D in the browser: three.js, MIT licence.
+Everything else (station, bridge, shops, train, cars, street furniture, stations, sounds) was made for this project. Shop names, adverts and number plates are made up.
