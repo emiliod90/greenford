@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Horsenden Hill</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#b9d0e2;color:#fff;font:16px/1.45 system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+[hidden]{display:none!important}
+#where{position:fixed;left:16px;top:12px;font-size:19px;font-weight:600;text-shadow:0 1px 4px #000a;pointer-events:none}
+#where small{display:block;font-size:13px;font-weight:400}
+#go-to{position:fixed;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:62vw}
+button{font:inherit;border:0;border-radius:6px;cursor:pointer}
+#go-to button{min-height:44px;padding:0 13px;font-size:14px;background:#1d2f1ecc;color:#fff}
+button:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+#note{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#142015d9;padding:8px 16px;border-radius:6px;font-size:15px;max-width:86vw}
+#credit{position:fixed;left:12px;right:12px;bottom:6px;font-size:11px;text-shadow:0 1px 3px #000c;opacity:.9}
+#credit a{color:inherit}
+#start{position:fixed;inset:0;display:flex;align-items:flex-end;background:linear-gradient(#0000 35%,#0e1a0fc0)}
+#start div{padding:20px max(18px,6vw) 44px;max-width:60ch}
+h1{margin:0;font-size:clamp(32px,6vw,54px);line-height:1.05}
+#start p{margin:10px 0 16px}
+#start button{min-height:50px;padding:0 28px;font-size:18px;background:#fff;color:#1d2f1e;font-weight:600}
+#start button:disabled{opacity:.75;cursor:progress}
+@media(max-width:760px){#go-to{left:0;right:0;max-width:none;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:0 12px;scrollbar-width:none}#go-to button{flex:none}#where{top:66px}}
+</style>
+<script type="importmap">{"imports":{"three":"../../../vendor/three/three.module.js"}}</script>
+</head>
+<body>
+<div id="where" role="status"></div>
+<div id="go-to" hidden></div>
+<div id="note" role="status" hidden></div>
+<div id="credit">Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Contains Environment Agency information © Environment Agency and/or database right</div>
+<div id="start"><div><h1>Horsenden Hill</h1><p>The real hill, with its trees where they really stand. Walk with W A S D and look with the mouse. Hold Shift to run, Space to jump. Hold Z to look closer. Press M for sound, P to copy the spot you are at. On a phone, drag the left side to walk and the right side to look.</p><button id="go" disabled>Loading</button></div></div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
